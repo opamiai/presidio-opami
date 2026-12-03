@@ -340,7 +340,7 @@ def _fixed_handler(per_call):
 
 
 def _two_chunk_spans(first, second):
-    """Analyze a two-chunk text. Spans are (type, start, end) relative to the second chunk's offset."""
+    """Analyze a two-chunk text; spans are (type, start, end) in the second chunk."""
     text = _filler(25_000)
     chunks = _chunks(text)
     assert len(chunks) == 2
