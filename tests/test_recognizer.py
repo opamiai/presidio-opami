@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 from opami_protect import UnauthorizedError
