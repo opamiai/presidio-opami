@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "presidio-opami"
+version = "0.1.0"
+description = "A Presidio remote recognizer that finds private details with Opami Protect."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "presidio-analyzer>=2.2.366,<2.3",
+    "opami-protect>=0.1.0,<0.2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "spacy>=3.8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/presidio_opami"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
