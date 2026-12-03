@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from opami_protect import OpamiProtect
 from presidio_analyzer import RecognizerResult, RemoteRecognizer
@@ -147,8 +147,8 @@ class OpamiProtectRecognizer(RemoteRecognizer):
         # differently by the calls on either side of a chunk border). Different entities
         # are never merged. Kept spans are in start order, so each span can only extend
         # the last merged span of its own entity.
-        merged: list[list] = []
-        last: dict[str, list] = {}
+        merged: list[list[Any]] = []
+        last: dict[str, list[Any]] = {}
         for entity, start, end in kept:
             prev = last.get(entity)
             if prev is not None and start <= prev[2]:
