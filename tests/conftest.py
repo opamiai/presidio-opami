@@ -29,9 +29,7 @@ def body(text=TEXT):
 
 
 def make_client(handler):
-    return OpamiProtect(
-        api_key="opk_test", max_retries=0, _transport=httpx.MockTransport(handler)
-    )
+    return OpamiProtect(api_key="opk_test", max_retries=0, _transport=httpx.MockTransport(handler))
 
 
 @pytest.fixture
@@ -68,8 +66,6 @@ def make_engine():
         registry = RecognizerRegistry(supported_languages=["en"])
         registry.load_predefined_recognizers(languages=["en"], nlp_engine=nlp)
         registry.add_recognizer(recognizer)
-        return AnalyzerEngine(
-            registry=registry, nlp_engine=nlp, supported_languages=["en"]
-        )
+        return AnalyzerEngine(registry=registry, nlp_engine=nlp, supported_languages=["en"])
 
     return build

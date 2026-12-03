@@ -24,7 +24,7 @@ analyzer.registry.add_recognizer(OpamiProtectRecognizer())  # OpamiProtect() rea
 
 text = "Contact Jane Doe at jane@example.com about the Acme deal."
 for r in analyzer.analyze(text, language="en"):
-    print(r.entity_type, text[r.start:r.end], r.score)
+    print(r.entity_type, text[r.start : r.end], r.score)
 ```
 
 Constructor options: `client` (your own `OpamiProtect` client), `score` (default 0.85), `supported_language` (default `"en"`), `exclude` (Opami types to skip, sent to the API as `exclude`).
@@ -69,8 +69,8 @@ This package only finds details. If you replace them with placeholders (Opami's 
 ## Develop
 
 ```bash
-pip install ".[test]"
-pytest
+uv sync
+uv run pytest
 ```
 
 Tests use a mocked Opami API and need no keys.

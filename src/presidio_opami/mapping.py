@@ -42,10 +42,28 @@ ENTITY_MAP: dict[str, str] = {
 
 # Opami top-level categories that have no closer Presidio name.
 CATEGORIES = (
-    "artifact", "authentication", "banking", "business", "contact", "education",
-    "employment", "event", "financial", "government_id", "health", "identity",
-    "legal", "location", "network", "organization", "person", "project",
-    "relationship", "time", "travel", "vehicle",
+    "artifact",
+    "authentication",
+    "banking",
+    "business",
+    "contact",
+    "education",
+    "employment",
+    "event",
+    "financial",
+    "government_id",
+    "health",
+    "identity",
+    "legal",
+    "location",
+    "network",
+    "organization",
+    "person",
+    "project",
+    "relationship",
+    "time",
+    "travel",
+    "vehicle",
 )
 CATEGORY_ENTITIES: dict[str, str] = {c: f"OPAMI_{c.upper()}" for c in CATEGORIES}
 UNKNOWN_ENTITY = "OPAMI_UNKNOWN"
