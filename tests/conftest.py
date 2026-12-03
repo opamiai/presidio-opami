@@ -24,7 +24,7 @@ def body(text=TEXT):
             _det(text, "jane@example.com", "contact.email", 2),
             _det(text, "Acme", "organization.company", 3),
         ],
-        "usage": {"characters": len(text), "cost_usd": "0.0001"},
+        "usage": {"characters": len(text), "cost_eur": "0.0001", "cost_usd": "0.0001"},
     }
 
 
