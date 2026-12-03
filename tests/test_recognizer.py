@@ -314,3 +314,59 @@ def test_government_id_maps_to_opami_government_id():
     for name in ("US_SSN", "US_PASSPORT", "US_DRIVER_LICENSE"):
         assert name not in SUPPORTED_ENTITIES
     assert "OPAMI_GOVERNMENT_ID" in SUPPORTED_ENTITIES
+
+
+def _fixed_handler(per_call):
+    """Return the given ``(type, start, end)`` detections for the n-th detect call."""
+    calls = iter(per_call)
+
+    def handler(request):
+        payload = json.loads(request.content)
+        dets = [
+            {"text": "x", "type": t, "start": s, "end": e, "entity_id": f"e{i}"}
+            for i, (t, s, e) in enumerate(next(calls))
+        ]
+        return httpx.Response(
+            200,
+            json={
+                "request_id": "r",
+                "model": "protect-v1",
+                "detections": dets,
+                "usage": {"characters": len(payload["text"]), "cost_eur": "0", "cost_usd": "0"},
+            },
+        )
+
+    return handler
+
+
+def _two_chunk_spans(first, second):
+    """Analyze a two-chunk text. Spans are (type, start, end) relative to the second chunk's offset."""
+    text = _filler(25_000)
+    chunks = _chunks(text)
+    assert len(chunks) == 2
+    off = chunks[1][0]
+    first_call = [(t, s + off, e + off) for t, s, e in first]  # first chunk starts at 0
+    handler = _fixed_handler([first_call, second])  # second call reports chunk-relative spans
+    res = OpamiProtectRecognizer(make_client(handler)).analyze(text, None, None)
+    return off, [(r.entity_type, r.start, r.end) for r in res]
+
+
+def test_chunked_overlapping_same_entity_spans_merge():
+    off, res = _two_chunk_spans([("contact.email", 100, 105)], [("contact.email", 103, 110)])
+    assert res == [("EMAIL_ADDRESS", off + 100, off + 110)]
+
+
+def test_chunked_touching_same_entity_spans_merge():
+    off, res = _two_chunk_spans([("contact.email", 100, 105)], [("contact.email", 105, 110)])
+    assert res == [("EMAIL_ADDRESS", off + 100, off + 110)]
+
+
+def test_chunked_non_overlapping_same_entity_spans_stay_two():
+    off, res = _two_chunk_spans([("contact.email", 100, 105)], [("contact.email", 106, 110)])
+    assert res == [("EMAIL_ADDRESS", off + 100, off + 105), ("EMAIL_ADDRESS", off + 106, off + 110)]
+
+
+def test_chunked_overlapping_different_entities_stay_two():
+    off, res = _two_chunk_spans([("contact.email", 100, 105)], [("contact.phone", 103, 110)])
+    assert [r[0] for r in res] == ["EMAIL_ADDRESS", "PHONE_NUMBER"]
+    assert [(r[1], r[2]) for r in res] == [(off + 100, off + 105), (off + 103, off + 110)]
