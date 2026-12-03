@@ -301,3 +301,16 @@ def test_long_text_entities_filter_and_different_entities_kept():
         ("EMAIL_ADDRESS", "mid1@example.com")
     ]
     assert rec_mod.MAX_CHARS == 20_000
+
+
+def test_government_id_maps_to_opami_government_id():
+    for t in (
+        "government_id.passport",
+        "government_id.social_security",
+        "government_id.driving_license",
+        "government_id.national_id",
+    ):
+        assert map_entity(t) == "OPAMI_GOVERNMENT_ID"
+    for name in ("US_SSN", "US_PASSPORT", "US_DRIVER_LICENSE"):
+        assert name not in SUPPORTED_ENTITIES
+    assert "OPAMI_GOVERNMENT_ID" in SUPPORTED_ENTITIES
