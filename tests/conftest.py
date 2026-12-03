@@ -24,7 +24,7 @@ def body(text=TEXT):
             _det(text, "jane@example.com", "contact.email", 2),
             _det(text, "Acme", "organization.company", 3),
         ],
-        "usage": {"characters": len(text), "credits": 1},
+        "usage": {"characters": len(text), "cost_usd": "0.0001"},
     }
 
 
@@ -63,11 +63,13 @@ class BlankNlp(SpacyNlpEngine):
 @pytest.fixture
 def make_engine():
     def build(recognizer):
+        nlp = BlankNlp()
+        nlp.load()
         registry = RecognizerRegistry(supported_languages=["en"])
-        registry.load_predefined_recognizers(languages=["en"], nlp_engine=BlankNlp())
+        registry.load_predefined_recognizers(languages=["en"], nlp_engine=nlp)
         registry.add_recognizer(recognizer)
         return AnalyzerEngine(
-            registry=registry, nlp_engine=BlankNlp(), supported_languages=["en"]
+            registry=registry, nlp_engine=nlp, supported_languages=["en"]
         )
 
     return build
