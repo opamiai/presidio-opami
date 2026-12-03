@@ -127,7 +127,7 @@ def test_chunks_cover_overlap_and_bound():
     assert len(chunks) > 3
     starts = [o for o, _ in chunks]
     assert starts == sorted(set(starts))
-    for (o, c), (o2, _) in zip(chunks, chunks[1:]):
+    for (o, c), (o2, _) in zip(chunks, chunks[1:], strict=False):
         assert len(c) <= MAX_CHARS
         assert text[o : o + len(c)] == c
         assert o + len(c) - o2 >= OVERLAP // 2  # overlap
