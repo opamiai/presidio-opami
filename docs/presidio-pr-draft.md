@@ -14,7 +14,7 @@ This adds `presidio-opami` to the list of community integrations.
 - Source: https://github.com/opamiai/presidio-opami
 - Needs an Opami Protect API key (`OPAMI_API_KEY`); the recognizer is a hosted-service client.
 - Uses only the detect call; the API keeps neither the text nor the findings, and the recognizer stores nothing.
-- Maps Opami types to Presidio entity names (`PERSON`, `EMAIL_ADDRESS`, `LOCATION`, ...) in one documented table; types with no Presidio equivalent are returned as `OPAMI_*` entities.
+- Maps Opami types to Presidio entity names (`PERSON`, `EMAIL_ADDRESS`, `LOCATION`, ...) in one documented table; types with no Presidio equivalent are returned as `OPAMI_*` entities. Government IDs come back as `OPAMI_GOVERNMENT_ID`, not Presidio's US-specific `US_SSN`, `US_PASSPORT` or `US_DRIVER_LICENSE`, because Opami does not say which country an ID comes from.
 - Tests run against a mocked API.
 
 **Suggested list entry** (adjust to the list's format):
