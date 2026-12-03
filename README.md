@@ -53,9 +53,7 @@ One table, in [`src/presidio_opami/mapping.py`](src/presidio_opami/mapping.py). 
 | `banking.crypto_wallet` | `CRYPTO` |
 | `network.IP` | `IP_ADDRESS` |
 | `network.URL` | `URL` |
-| `government_id.social_security` | `US_SSN` |
-| `government_id.passport` | `US_PASSPORT` |
-| `government_id.driving_license` | `US_DRIVER_LICENSE` |
+| `government_id.*` (social_security, passport, driving_license, ...) | `OPAMI_GOVERNMENT_ID`. Opami does not say which country an ID comes from, so a US-only label (`US_SSN`, `US_PASSPORT`, `US_DRIVER_LICENSE`) would be wrong for most EU text |
 | `identity.nationality`, `identity.religion`, `identity.political` | `NRP` |
 | `organization.company`, `organization.healthcare` | `ORGANIZATION` |
 | any other type | `OPAMI_<CATEGORY>`, e.g. `health.dosage` → `OPAMI_HEALTH` |
