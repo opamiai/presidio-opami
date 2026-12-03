@@ -132,8 +132,8 @@ class OpamiProtectRecognizer(RemoteRecognizer):
                 if wanted is not None and entity not in wanted:
                     continue
                 spans.append((entity, d.start + offset, d.end + offset))
-        # Drop a span when a kept span of the same entity contains it (equal spans
-        # included). Wider spans come first at the same start, so every kept span
+        # Pass 1: drop a span when a kept span of the same entity contains it (equal
+        # spans included). Wider spans come first at the same start, so every kept span
         # starts at or before the current one: containment is just end <= max kept end.
         spans.sort(key=lambda s: (s[1], -s[2]))
         max_end: dict[str, int] = {}
@@ -143,5 +143,19 @@ class OpamiProtectRecognizer(RemoteRecognizer):
                 continue
             max_end[entity] = end
             kept.append((entity, start, end))
-        kept.sort(key=lambda s: (s[1], s[2]))
-        return [RecognizerResult(e, s, t, self.score) for e, s, t in kept]
+        # Pass 2: union spans of the same entity that overlap or touch (an entity cut
+        # differently by the calls on either side of a chunk border). Different entities
+        # are never merged. Kept spans are in start order, so each span can only extend
+        # the last merged span of its own entity.
+        merged: list[list] = []
+        last: dict[str, list] = {}
+        for entity, start, end in kept:
+            prev = last.get(entity)
+            if prev is not None and start <= prev[2]:
+                prev[2] = max(prev[2], end)
+                continue
+            span = [entity, start, end]
+            merged.append(span)
+            last[entity] = span
+        merged.sort(key=lambda s: (s[1], s[2]))
+        return [RecognizerResult(e, s, t, self.score) for e, s, t in merged]
