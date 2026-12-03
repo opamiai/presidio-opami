@@ -35,6 +35,7 @@ Constructor options: `client` (your own `OpamiProtect` client), `score` (default
 - Opami returns spans without a confidence value, so every result gets the same `score`.
 - Errors and `Retry-After` follow the SDK: retries on 429/408/some 503 as documented in `opami_protect`, then an `opami_protect` exception is raised. A failure never comes back as "no findings".
 - Calls where none of the requested `entities` can come from Opami make no API call.
+- The API takes up to 20,000 characters per detect call (`MAX_CHARS` in `recognizer.py`). A longer text is split at whitespace into chunks of at most 20,000 characters with a 200-character overlap (`OVERLAP`). Results are mapped back to offsets in the full text and duplicates from the overlap are removed. A long text costs one call per chunk. An error on any chunk is raised, and no partial result is returned.
 
 ## Entity names
 
