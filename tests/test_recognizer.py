@@ -3,7 +3,13 @@ import json
 import httpx
 import pytest
 from opami_protect import UnauthorizedError
-from presidio_analyzer import AnalyzerEngine, RecognizerRegistry, RecognizerResult
+from presidio_analyzer import (
+    AnalyzerEngine,
+    Pattern,
+    PatternRecognizer,
+    RecognizerRegistry,
+    RecognizerResult,
+)
 
 from presidio_opami import ENTITY_MAP, SUPPORTED_ENTITIES, OpamiProtectRecognizer, map_entity
 from tests.conftest import TEXT, BlankNlp, make_client
@@ -398,7 +404,7 @@ def test_portuguese_uses_portuguese_recognizer(client, requests_seen):
 
 def test_english_only_recognizer_makes_no_call_for_portuguese(client, requests_seen):
     other_pt = PatternRecognizer(
-        "ZIP", patterns=[Pattern("zip", r"\\b\\d{5}\\b", 0.5)], supported_language="pt"
+        "ZIP", patterns=[Pattern("zip", r"\b\d{5}\b", 0.5)], supported_language="pt"
     )
     engine = _multi_engine(OpamiProtectRecognizer(client=client, supported_language="en"), other_pt)
     assert engine.analyze(TEXT, language="pt") == []
