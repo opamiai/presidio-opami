@@ -49,13 +49,18 @@ def client(requests_seen):
 class BlankNlp(SpacyNlpEngine):
     """A spaCy engine with no model download, so tests need no network."""
 
-    def __init__(self):
-        super().__init__(models=[{"lang_code": "en", "model_name": "blank"}])
+    def __init__(self, languages=None):
+        self.languages = list(languages or ["en"])
+        super().__init__(
+            models=[{"lang_code": lang, "model_name": "blank"} for lang in self.languages]
+        )
 
     def load(self):
-        nlp = spacy.blank("en")
-        nlp.add_pipe("sentencizer")
-        self.nlp = {"en": nlp}
+        self.nlp = {}
+        for lang in self.languages:
+            nlp = spacy.blank(lang)
+            nlp.add_pipe("sentencizer")
+            self.nlp[lang] = nlp
 
 
 @pytest.fixture
