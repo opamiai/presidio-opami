@@ -27,7 +27,49 @@ for r in analyzer.analyze(text, language="en"):
     print(r.entity_type, text[r.start : r.end], r.score)
 ```
 
-Constructor options: `client` (your own `OpamiProtect` client), `score` (default 0.85), `supported_language` (default `"en"`), `exclude` (Opami types to skip, sent to the API as `exclude`).
+Constructor options: `client` (your own `OpamiProtect` client), `score` (default 0.85), `supported_language` (default `"en"`; see [Other languages](#other-languages)), `exclude` (Opami types to skip, sent to the API as `exclude`).
+
+## Other languages
+
+Presidio runs a recognizer only for the language it was registered for, and `OpamiProtectRecognizer` defaults to `"en"`. If your analyzer already supports `"pt"` but the Opami recognizer is registered only for `"en"`, `analyze(..., language="pt")` silently returns no Opami results (and a plain `AnalyzerEngine()` cannot run `"pt"` at all, since it loads only the English spaCy model). Register one recognizer per language, sharing one client:
+
+```python
+from opami_protect import OpamiProtect
+from presidio_analyzer import AnalyzerEngine, RecognizerRegistry
+from presidio_analyzer.nlp_engine import NlpEngineProvider
+from presidio_opami import OpamiProtectRecognizer
+
+languages = ["en", "pt", "fr", "es"]
+nlp_engine = NlpEngineProvider(
+    nlp_configuration={
+        "nlp_engine_name": "spacy",
+        "models": [
+            {"lang_code": "en", "model_name": "en_core_web_lg"},
+            {"lang_code": "pt", "model_name": "pt_core_news_sm"},
+            {"lang_code": "fr", "model_name": "fr_core_news_sm"},
+            {"lang_code": "es", "model_name": "es_core_news_sm"},
+        ],
+    }
+).create_engine()
+
+registry = RecognizerRegistry(supported_languages=languages)
+registry.load_predefined_recognizers(languages=languages, nlp_engine=nlp_engine)
+client = OpamiProtect()  # one client, shared by every language
+for lang in languages:
+    registry.add_recognizer(OpamiProtectRecognizer(client=client, supported_language=lang))
+
+analyzer = AnalyzerEngine(registry=registry, nlp_engine=nlp_engine, supported_languages=languages)
+text = "Contacte a Maria Silva em maria@example.pt."
+for r in analyzer.analyze(text, language="pt"):
+    print(r.entity_type, text[r.start : r.end])
+```
+
+spaCy needs one model for each language (`python -m spacy download pt_core_news_sm`, and the same for the others). Those models are for Presidio's own recognizers. Opami does not use them.
+
+- The API detects the same way in every language. The language you register only tells Presidio when to run the recognizer, and it is not sent to the API.
+- Every language gets the same English entity labels (`PERSON`, `EMAIL_ADDRESS`, `OPAMI_HEALTH` ..., from the table under "Entity names").
+
+Each `analyze` call runs only the recognizer for its language, so it makes one detect call (one per chunk for texts over 20,000 characters). Registering more languages costs nothing until you use them.
 
 ## Behaviour
 

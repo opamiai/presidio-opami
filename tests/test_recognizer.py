@@ -3,10 +3,10 @@ import json
 import httpx
 import pytest
 from opami_protect import UnauthorizedError
-from presidio_analyzer import RecognizerResult
+from presidio_analyzer import AnalyzerEngine, RecognizerRegistry, RecognizerResult
 
 from presidio_opami import ENTITY_MAP, SUPPORTED_ENTITIES, OpamiProtectRecognizer, map_entity
-from tests.conftest import TEXT, make_client
+from tests.conftest import TEXT, BlankNlp, make_client
 
 
 def test_returns_spans_and_entity_names(client, requests_seen):
@@ -370,3 +370,33 @@ def test_chunked_overlapping_different_entities_stay_two():
     off, res = _two_chunk_spans([("contact.email", 100, 105)], [("contact.phone", 103, 110)])
     assert [r[0] for r in res] == ["EMAIL_ADDRESS", "PHONE_NUMBER"]
     assert [(r[1], r[2]) for r in res] == [(off + 100, off + 105), (off + 103, off + 110)]
+
+
+def _multi_engine(*recognizers):
+    nlp = BlankNlp(["en", "pt"])
+    nlp.load()
+    registry = RecognizerRegistry(supported_languages=["en", "pt"])
+    for rec in recognizers:
+        registry.add_recognizer(rec)
+    return AnalyzerEngine(registry=registry, nlp_engine=nlp, supported_languages=["en", "pt"])
+
+
+def test_portuguese_uses_portuguese_recognizer(client, requests_seen):
+    engine = _multi_engine(
+        OpamiProtectRecognizer(client=client, supported_language="en"),
+        OpamiProtectRecognizer(client=client, supported_language="pt"),
+    )
+    found = {(r.entity_type, TEXT[r.start : r.end]) for r in engine.analyze(TEXT, language="pt")}
+    assert {
+        ("PERSON", "Jane Doe"),
+        ("EMAIL_ADDRESS", "jane@example.com"),
+        ("ORGANIZATION", "Acme"),
+    } <= found
+    assert len(requests_seen) == 1
+    assert "language" not in requests_seen[0]
+
+
+def test_english_only_recognizer_makes_no_call_for_portuguese(client, requests_seen):
+    engine = _multi_engine(OpamiProtectRecognizer(client=client, supported_language="en"))
+    assert engine.analyze(TEXT, language="pt") == []
+    assert requests_seen == []
