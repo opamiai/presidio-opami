@@ -1,5 +1,7 @@
 # presidio-opami
 
+**This package sends the text you analyze to the Opami Protect API** (`https://api-protect.opami.ai`), which processes it in the EU and does not store it. Detection does not run on your machine. You need an Opami API key.
+
 Presidio plus Opami. `OpamiProtectRecognizer` is a [Presidio](https://microsoft.github.io/presidio/) remote recognizer that sends text to [Opami Protect](https://console.opami.ai/docs) (`POST /v1/detect`) and returns what it finds as Presidio `RecognizerResult` objects. You add it to an `AnalyzerEngine` next to Presidio's built-in recognizers, so each covers what it is good at.
 
 Presidio keeps doing what it does: its pattern, checksum, context and NER recognizers run as before. Opami adds a second source of findings, including free-text details such as names, organisations, projects and health or legal context. Use either, or both together.
@@ -9,7 +11,8 @@ Presidio keeps doing what it does: its pattern, checksum, context and NER recogn
 Needs Python 3.11+ (the minimum of current `presidio-analyzer`).
 
 ```bash
-pip install .
+pip install presidio-opami
+python -m spacy download en_core_web_lg
 export OPAMI_API_KEY=opk_...
 ```
 
@@ -81,7 +84,7 @@ Each `analyze` call runs only the recognizer for its language, so it makes one d
 
 ## Entity names
 
-One table, in [`src/presidio_opami/mapping.py`](src/presidio_opami/mapping.py). A type matches its longest dotted prefix in the table.
+One table, in [`src/presidio_opami/mapping.py`](https://github.com/opamiai/presidio-opami/blob/main/src/presidio_opami/mapping.py). A type matches its longest dotted prefix in the table.
 
 | Opami type | Presidio entity |
 |---|---|
