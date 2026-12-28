@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 __all__ = ["OpamiProtectRecognizer"]
 
-# The API returns spans without a confidence value, so every span gets this score.
+# The API's confidence score is not passed on: every span gets this score.
 DEFAULT_SCORE = 0.85
 
 # Opami Protect refuses texts over 20,000 characters per detect call (HTTP 413 text_too_long).
@@ -65,7 +65,7 @@ class OpamiProtectRecognizer(RemoteRecognizer):
     Args:
         client: An ``OpamiProtect`` client. Defaults to ``OpamiProtect()``,
             which reads ``OPAMI_API_KEY``.
-        score: Score given to every result (the API returns none).
+        score: Score given to every result (the API's own score is not used).
         supported_language: Language this recognizer is registered for.
         exclude: Opami types to leave alone (sent to the API as ``exclude``).
     """

@@ -77,7 +77,7 @@ Each `analyze` call runs only the recognizer for its language, so it makes one d
 ## Behaviour
 
 - Only the detect call is used. The API keeps neither your text nor its findings, and the recognizer stores nothing between calls.
-- Opami returns spans without a confidence value, so every result gets the same `score`.
+- The API returns a confidence `score` with each detection, but this recognizer does not pass it on: every result gets the same `score`, set by the `score` option (default 0.85).
 - Errors and `Retry-After` follow the SDK: retries on 429/408/some 503 as documented in `opami_protect`, then an `opami_protect` exception is raised. A failure never comes back as "no findings".
 - Calls where none of the requested `entities` can come from Opami make no API call.
 - The API takes up to 20,000 characters per detect call (`MAX_CHARS` in `recognizer.py`). A longer text is split at whitespace into chunks of at most 20,000 characters with a 200-character overlap (`OVERLAP`). Results are mapped back to offsets in the full text and duplicates from the overlap are removed, and spans of the same entity that overlap or touch are merged into one (spans of different entities are never merged). A long text costs one call per chunk, and the overlap adds about 1% to the characters billed. An error on any chunk is raised, and no partial result is returned.
