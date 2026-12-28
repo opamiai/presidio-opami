@@ -34,6 +34,8 @@ Issues = "https://github.com/opamiai/presidio-opami/issues"
 
 [dependency-groups]
 dev = ["pytest>=8", "spacy>=3.8", "ruff~=0.17.0", "mypy~=2.4.0", "build>=1", "twine>=6"]
+# The build backend of the release, pinned with hashes in uv.lock (publish.yml builds without isolation).
+build = ["hatchling>=1.27", "editables>=0.5"]
 
 # Only what a user needs: no docs/ drafts, lock file or workflows in the sdist.
 [tool.hatch.build.targets.sdist]
